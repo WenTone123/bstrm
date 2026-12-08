@@ -113,4 +113,9 @@ audio.onplaying = reflectPlayback;
 audio.onpause = reflectPlayback;
 audio.onended = () => {wantsPlayback = false; reflectPlayback();};
 audio.onerror = () => {wantsPlayback = false; $("error").textContent="Audio unavailable. Keep the media folder next to this page."; reflectPlayback();};
+document.addEventListener("bstrm:hide-audio", () => {
+  wantsPlayback = false;
+  audio.pause();
+  reflectPlayback();
+});
 selectGroup(groupKeys[0]);

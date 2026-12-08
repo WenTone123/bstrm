@@ -1,16 +1,128 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>BSTRM · DNS3 listening samples</title><link rel="stylesheet" href="style.css"><script defer src="samples.js"></script><script defer src="listen.js"></script></head>
-<body><header><div class="wrap header"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>BSTRM</div><span class="header-detail">DNS3 Extension Set</span></div></header>
-<main class="wrap"><h1>Speech enhancement samples</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>BSTRM: Band-Split Triple Recurrent Modulation for Fast, Lightweight, and Scalable Speech Enhancement</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="supplement-ui.css">
+  <script defer src="samples.js"></script>
+  <script defer src="listen.js"></script>
+  <script defer src="supplement/dns-blind/data.js"></script>
+  <script defer src="supplement/dns-blind/results.js"></script>
+  <script defer src="project-navigation.js"></script>
+</head>
+<body>
+<header><div class="wrap header"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>BSTRM</div><span class="header-detail">DNS3 Extension Set</span></div></header>
+<main class="wrap">
+  <h1 class="project-title">BSTRM: Band-Split Triple Recurrent Modulation for Fast, Lightweight, and Scalable Speech Enhancement</h1>
+  <div class="project-switcher" data-panel="audio">
+    <div class="switch-group">
+      <span id="audio-group">Audio Demos</span>
+      <nav id="groups" aria-labelledby="audio-group"></nav>
+    </div>
+    <div class="switch-group">
+      <span id="supplement-group">Paper Supplement</span>
+      <nav id="supplement-controls" aria-labelledby="supplement-group">
+        <button type="button" data-panel="rtf" aria-controls="rtf-panel" aria-pressed="false">RTF Evaluation</button>
+        <button type="button" data-panel="dns-blind" aria-controls="dns-panel" aria-pressed="false">DNS Blind Testsets</button>
+      </nav>
+    </div>
+  </div>
+  <section id="audio-panel" aria-labelledby="audio-group">
+
 <div class="intro">
 <p>Each model processes the full 10-second noisy DNS3 recording to produce the enhanced audio.</p>
 <div><strong>Baseline models.</strong> We compare BSTRM with eight other speech enhancement systems.</div>
 <div><strong>Sequence models.</strong> We compare the original BSTRM with seven variants that replace its simple recurrent units.</div>
 <div><strong>BSTRM scaling.</strong> We compare six BSTRM configurations with target budgets of 5, 15, 31, 60, 100, and 150 MMAC/s.</div>
 </div>
-<nav id="groups" aria-label="Comparison group"></nav>
 <div class="samplebar"><div class="sample-picker"><label for="sample">Sample</label><button id="prev" aria-label="Previous sample">‹</button><select id="sample"></select><button id="next" aria-label="Next sample">›</button></div><span id="source">Choose a track to hear it at the same playback position.</span></div>
 <section class="transport" aria-label="Playback controls"><button id="play" aria-label="Play" disabled>▶</button><div class="now"><small>Selected track</small><strong id="trackname"></strong></div><span id="clock">0:00</span><input id="seek" type="range" min="0" max="10" step="0.01" value="0" aria-label="Playback position in seconds"><span class="duration">0:10</span><label class="loop"><input id="loop" type="checkbox"> Loop</label></section><div id="error" role="alert"></div>
 <div class="legend"><span>Magnitude relative to clean speech</span><span class="db">−80 <b></b> 0 dB</span></div>
 <div id="tracks"><div id="references" role="group" aria-label="Clean and noisy references"></div><div id="outputs" role="group" aria-label="Enhanced speech"></div></div>
-</main><audio id="audio" preload="metadata"></audio></body></html>
+
+  </section>
+<section id="rtf-panel" class="project-pane supplement-page panel-rtf" aria-labelledby="rtf-title" hidden>
+  <div class="supplement-intro">
+    <h2 id="rtf-title">RTF Evaluation</h2>
+    <p>Scaling benchmarks on one Arm Cortex-A55 core of the D-Robotics RDK X5. Real-time factor is processing time divided by input duration, reported as a percentage. Lower is faster.</p>
+  </div>
+  <div class="dns-footnotes">
+    <p><strong>Setup.</strong> FP32, batch size 1, one thread pinned to logical CPU 4. Each round uses ten 10-second mono DNS3 clips sampled at 16 kHz. The 5M, 15M and 30M scales ran five rounds. Completed 60M and 100M configurations ran two rounds. Loading, file I/O, warm-up and validation are outside the timed intervals.</p>
+    <p><strong>End-to-end.</strong> PyTorch 2.5.1 CPU timing includes STFT, the full model forward pass and iSTFT. Each configuration warms up with three full-audio passes.</p>
+    <p><strong>Fused streaming.</strong> ONNX Runtime CPU timing includes one spectral-frame forward pass, copying the input frame and swapping the state buffers. The STFT uses a 512-point window and a 256-sample hop. Waveform transforms and state reset are outside the timed interval. Each graph warms up for ten frames.</p>
+  </div>
+  <section class="scale-section rtf-section" aria-labelledby="e2e-heading">
+      <h3 id="e2e-heading">End-to-end RTF</h3>
+      <div class="dns-scroll" role="region" aria-label="End-to-end RTF" tabindex="0">
+        <table class="dns-table">
+          <caption>Mean RTF across completed rounds · 34 configurations</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">30M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
+          <tbody><tr><th scope="row">AdaptCRN</th><td>56.32%</td><td>53.97%</td><td>61.11%</td><td>80.58%</td><td>103.17%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">CoFiLite</th><td>40.33%</td><td>43.29%</td><td>47.00%</td><td>53.63%</td><td>64.76%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">GTCRN</th><td>30.25%</td><td>34.21%</td><td>38.06%</td><td>45.89%</td><td>52.05%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">LiSenNet</th><td>13.18%</td><td>16.35%</td><td>20.07%</td><td>26.50%</td><td>32.45%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">MBTLA</th><td>15.13%</td><td>22.77%</td><td>28.25%</td><td>37.33%</td><td>62.28%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">Triple TRA</th><td class="best-score">2.90%</td><td class="best-score">5.88%</td><td class="best-score">9.24%</td><td class="best-score">18.94%</td><td class="best-score">26.21%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">UL-UNAS</th><td>43.64%</td><td>51.33%</td><td>57.14%</td><td>67.95%</td><td class="pending" aria-label="Pending">—</td><td class="pending" aria-label="Pending">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  <section class="scale-section rtf-section" aria-labelledby="fused-heading">
+      <h3 id="fused-heading">Fused streaming RTF</h3>
+      <div class="dns-scroll" role="region" aria-label="Fused streaming RTF" tabindex="0">
+        <table class="dns-table">
+          <caption>Mean RTF across completed rounds · 33 configurations</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">30M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
+          <tbody><tr><th scope="row">AdaptCRN</th><td>22.11%</td><td>47.67%</td><td>50.96%</td><td>133.89%</td><td>163.78%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">CoFiLite</th><td>12.57%</td><td class="best-score">17.27%</td><td class="best-score">22.32%</td><td class="best-score">34.79%</td><td>49.43%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">GTCRN</th><td>15.65%</td><td>23.99%</td><td>29.78%</td><td>42.03%</td><td>48.93%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">LiSenNet</th><td>17.30%</td><td>21.35%</td><td>28.52%</td><td>35.83%</td><td class="best-score">39.11%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">MBTLA</th><td>17.58%</td><td>32.43%<sup>†</sup></td><td>49.28%</td><td>88.19%</td><td>152.39%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">Triple TRA</th><td class="best-score">6.93%</td><td>18.08%</td><td>34.47%</td><td>70.55%</td><td class="pending" aria-label="Pending">—</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">UL-UNAS</th><td>16.22%</td><td>27.01%</td><td>36.60%</td><td>68.37%</td><td class="pending" aria-label="Pending">—</td><td class="pending" aria-label="Pending">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  <div class="dns-footnotes">
+    <p>Bold marks the lowest measured RTF in each column. A dash indicates a pending result. † MBTLA 15M streaming uses ONNX Runtime 1.23.2. The other streaming measurements use ONNX Runtime 1.19.2.</p>
+  </div>
+</section>
+  <section id="dns-panel" class="project-pane supplement-page dns-page" aria-labelledby="dns-title" hidden>
+
+  <div class="supplement-intro">
+    <h2 id="dns-title">DNS Blind Testsets</h2>
+    <p>42 model configurations across six compute scales. The combined scores give equal weight to each of 1,652 recordings from four public DNS subsets.</p>
+  </div>
+  <nav class="scale-jump" aria-label="Jump to a compute scale" id="scale-jump"></nav>
+  <div id="scale-results"></div>
+  <noscript><p>Enable JavaScript to view and switch between result tables.</p></noscript>
+  <div class="dns-footnotes">
+    <p>Scores are non-intrusive quality estimates from 16 kHz audio. DNS5 audio was resampled from 48 kHz. Bold marks the highest displayed score in each metric column.</p>
+    <p>MACs/s and trainable parameter counts come from the archived Scaling profiles. The MBTLA MACs/s values were profiled with temporal attention bypassed.</p>
+    <p>Dataset releases · <a href="https://github.com/microsoft/DNS-Challenge/tree/interspeech2020/master/datasets/test_set">DNS1 real recordings</a> · <a href="https://github.com/microsoft/DNS-Challenge/blob/master/download_dns_v2_v3_blindset.sh">DNS3 blind</a> · <a href="https://github.com/microsoft/DNS-Challenge/blob/master/download-dns5-blind-testset.sh">DNS5 blind</a></p>
+  </div>
+  <template id="scale-template">
+    <section class="scale-section">
+      <div class="scale-header">
+        <h2></h2>
+        <div class="dataset-buttons" role="group"></div>
+      </div>
+      <div class="dns-scroll" role="region" tabindex="0">
+        <table class="dns-table">
+          <caption></caption>
+          <colgroup class="dns-model-col"></colgroup><colgroup span="4"></colgroup><colgroup span="3"></colgroup><colgroup></colgroup>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Model</th>
+              <th scope="col" rowspan="2">MACs/s <span>(M)</span></th>
+              <th scope="col" rowspan="2">Params <span>(M)</span></th>
+              <th scope="col" rowspan="2">UTMOS</th>
+              <th scope="col" rowspan="2">NISQA</th>
+              <th scope="colgroup" colspan="3">DNSMOS P.835</th>
+              <th scope="col" rowspan="2">DNSMOS P.808</th>
+            </tr>
+            <tr><th scope="col">OVRL</th><th scope="col">SIG</th><th scope="col">BAK</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="result-note" aria-live="polite"></p>
+    </section>
+  </template>
+
+  </section>
+</main>
+<audio id="audio" preload="metadata"></audio>
+</body>
+</html>
