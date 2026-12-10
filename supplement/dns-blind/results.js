@@ -38,10 +38,12 @@ function describe(rows) {
 
 function makeScale(scale, index) {
   const id = "scale-" + (index + 1);
-  const label = (index + 1) + ". " + scale.budget + "M scale";
+  const budgetLabel = scale.budget === 5 ? "5-10M" : scale.budget + "M";
+  const jumpLabel = (index + 1) + ". " + budgetLabel;
+  const label = jumpLabel + (scale.budget === 5 ? " Scale" : " scale");
   const jump = document.createElement("a");
   jump.href = "#" + id;
-  jump.textContent = label.replace(" scale", "");
+  jump.textContent = jumpLabel;
   jumps.append(jump);
 
   const section = template.content.firstElementChild.cloneNode(true);
