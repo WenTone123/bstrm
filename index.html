@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light">
   <title>BSTRM: Band-Split Triple Recurrent Modulation for Fast, Lightweight, and Scalable Speech Enhancement</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="supplement-ui.css">
+  <link rel="stylesheet" href="supplement-ui.css?v=rtf-cpus">
   <script defer src="samples.js"></script>
   <script defer src="listen.js"></script>
   <script defer src="supplement/dns-blind/data.js"></script>
   <script defer src="supplement/dns-blind/results.js"></script>
-  <script defer src="project-navigation.js"></script>
+  <script defer src="project-navigation.js?v=rtf-cpus"></script>
 </head>
 <body>
 <header><div class="wrap header"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>BSTRM</div><span class="header-detail">DNS3 Extension Set</span></div></header>
@@ -47,51 +47,107 @@
 <section id="rtf-panel" class="project-pane supplement-page panel-rtf" aria-labelledby="rtf-title" hidden>
   <div class="supplement-intro">
     <h2 id="rtf-title">RTF Evaluation</h2>
-    <p>Scaling benchmarks on one Arm Cortex-A55 core of the D-Robotics RDK X5. Real-time factor is processing time divided by input duration, reported as a percentage. Lower is faster.</p>
+    <p>Real-time factor (RTF) is processing time divided by input audio duration.</p>
   </div>
-  <div class="dns-footnotes">
-    <p><strong>Setup.</strong> FP32, batch size 1, one thread pinned to logical CPU 4. Each round uses ten 10-second mono DNS3 clips sampled at 16 kHz. The 5M, 15M and 30M scales used five rounds, with two rounds for BSTRM streaming. The 60M, 100M and 150M scales used two rounds. Loading, file I/O, warm-up and validation are outside the timed intervals.</p>
-    <p><strong>End-to-end.</strong> PyTorch 2.5.1 CPU timing includes STFT, the full model forward pass and iSTFT. Each configuration warms up with three full-audio passes.</p>
-    <p><strong>Streaming.</strong> ONNX Runtime CPU timing for the fused graphs includes one spectral-frame forward pass, input copying and state-buffer swaps. The STFT uses a 512-point window and a 256-sample hop. Waveform transforms and state reset are outside the timed interval. Warm-up was at least three seconds for BSTRM and the 100M and 150M configurations, and ten frames for the remaining configurations.</p>
+  <div id="rtf-device-controls" class="dataset-buttons rtf-device-buttons" role="group" aria-label="CPU">
+    <button type="button" aria-controls="rtf-rdk" aria-pressed="true">RDK X5 · Cortex-A55</button>
+    <button type="button" aria-controls="rtf-intel" aria-pressed="false">Intel Core i7-13700KF</button>
   </div>
-  <section class="scale-section rtf-section" aria-labelledby="e2e-heading">
-      <h3 id="e2e-heading">End-to-end RTF</h3>
-      <div class="dns-scroll" role="region" aria-label="End-to-end RTF" tabindex="0">
-        <table class="dns-table">
-          <caption>Mean RTF · 42 configurations</caption>
+  <div class="rtf-protocol">
+    <p><strong>Setup.</strong> Single-threaded CPU inference in FP32 with batch size one. Timing starts after warm-up.</p>
+    <p><strong>End-to-end.</strong> The unfused PyTorch pipeline processes each waveform in one pass, including STFT and inverse STFT.</p>
+    <p><strong>Streaming.</strong> Block-fused ONNX models run one spectral frame at a time in ONNX Runtime. Timing includes input copying and state updates and excludes waveform transforms.</p>
+  </div>
+  <div id="rtf-rdk">
+    <section class="scale-section rtf-section" aria-labelledby="rtf-rdk-e2e-title">
+      <h3 id="rtf-rdk-e2e-title">End-to-end RTF</h3>
+      <div class="dns-scroll" role="region" aria-labelledby="rtf-rdk-e2e-title" tabindex="0">
+        <table class="dns-table rtf-scale-table">
           <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">30M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
           <tbody>
-            <tr><th scope="row">AdaptCRN</th><td>56.32%</td><td>53.97%</td><td>61.11%</td><td>80.58%</td><td>103.17%</td><td>123.62%</td></tr>
-            <tr><th scope="row">CoFiLite</th><td>40.33%</td><td>43.29%</td><td>47.00%</td><td>53.63%</td><td>64.76%</td><td>72.00%</td></tr>
-            <tr><th scope="row">GTCRN</th><td>30.25%</td><td>34.21%</td><td>38.06%</td><td>45.89%</td><td>52.05%</td><td>64.01%</td></tr>
-            <tr><th scope="row">LiSenNet</th><td>13.18%</td><td>16.35%</td><td>20.07%</td><td>26.50%</td><td>32.45%</td><td>40.51%</td></tr>
-            <tr><th scope="row">MBTLA</th><td>15.13%</td><td>22.77%</td><td>28.25%</td><td>37.33%</td><td>62.28%</td><td>83.20%</td></tr>
-            <tr><th scope="row">BSTRM</th><td class="best-score">2.90%</td><td class="best-score">5.88%</td><td class="best-score">9.24%</td><td class="best-score">18.94%</td><td class="best-score">26.21%</td><td class="best-score">39.45%</td></tr>
-            <tr><th scope="row">UL-UNAS</th><td>43.64%</td><td>51.33%</td><td>57.14%</td><td>67.95%</td><td>80.10%</td><td>91.60%</td></tr>
+            <tr><th scope="row">AdaptCRN</th><td>0.563</td><td>0.540</td><td>0.611</td><td>0.806</td><td>1.032</td><td>1.236</td></tr>
+            <tr><th scope="row">CoFi-Lite</th><td>0.403</td><td>0.433</td><td>0.470</td><td>0.536</td><td>0.648</td><td>0.720</td></tr>
+            <tr><th scope="row">GTCRN</th><td>0.302</td><td>0.342</td><td>0.381</td><td>0.459</td><td>0.521</td><td>0.640</td></tr>
+            <tr><th scope="row">LiSenNet</th><td>0.132</td><td>0.163</td><td>0.201</td><td>0.265</td><td>0.325</td><td>0.405</td></tr>
+            <tr><th scope="row">MBTLA</th><td>0.151</td><td>0.228</td><td>0.282</td><td>0.373</td><td>0.623</td><td>0.832</td></tr>
+            <tr><th scope="row">BSTRM</th><td class="best-score">0.029</td><td class="best-score">0.059</td><td class="best-score">0.092</td><td class="best-score">0.189</td><td class="best-score">0.262</td><td class="best-score">0.395</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>0.436</td><td>0.513</td><td>0.571</td><td>0.680</td><td>0.801</td><td>0.916</td></tr>
           </tbody>
         </table>
       </div>
     </section>
-  <section class="scale-section rtf-section" aria-labelledby="streaming-heading">
-      <h3 id="streaming-heading">Streaming RTF</h3>
-      <div class="dns-scroll" role="region" aria-label="Streaming RTF" tabindex="0">
-        <table class="dns-table">
-          <caption>Mean RTF · 42 configurations</caption>
+    <section class="scale-section rtf-section" aria-labelledby="rtf-rdk-streaming-title">
+      <h3 id="rtf-rdk-streaming-title">Streaming RTF</h3>
+      <div class="dns-scroll" role="region" aria-labelledby="rtf-rdk-streaming-title" tabindex="0">
+        <table class="dns-table rtf-scale-table">
           <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">30M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
           <tbody>
-            <tr><th scope="row">AdaptCRN</th><td>22.11%</td><td>47.67%</td><td>50.96%</td><td>133.89%</td><td>163.59%</td><td>176.05%</td></tr>
-            <tr><th scope="row">CoFiLite</th><td>12.57%</td><td>17.27%</td><td>22.32%</td><td>34.79%</td><td>49.60%</td><td>61.99%</td></tr>
-            <tr><th scope="row">GTCRN</th><td>15.65%</td><td>23.99%</td><td>29.78%</td><td>42.03%</td><td>49.08%</td><td>63.34%</td></tr>
-            <tr><th scope="row">LiSenNet</th><td>17.30%</td><td>21.35%</td><td>28.52%</td><td>35.83%</td><td>38.64%</td><td class="best-score">43.45%</td></tr>
-            <tr><th scope="row">MBTLA</th><td>17.58%</td><td>32.43%<sup>†</sup></td><td>49.28%</td><td>88.19%</td><td>151.88%</td><td>200.86%</td></tr>
-            <tr><th scope="row">BSTRM</th><td class="best-score">5.40%</td><td class="best-score">10.09%</td><td class="best-score">16.59%</td><td class="best-score">25.68%</td><td class="best-score">38.36%</td><td>50.93%</td></tr>
-            <tr><th scope="row">UL-UNAS</th><td>16.22%</td><td>27.01%</td><td>36.60%</td><td>68.37%</td><td>88.67%</td><td>101.34%</td></tr>
+            <tr><th scope="row">AdaptCRN</th><td>0.221</td><td>0.477</td><td>0.510</td><td>1.339</td><td>1.636</td><td>1.760</td></tr>
+            <tr><th scope="row">CoFi-Lite</th><td>0.126</td><td>0.173</td><td>0.223</td><td>0.348</td><td>0.496</td><td>0.620</td></tr>
+            <tr><th scope="row">GTCRN</th><td>0.156</td><td>0.240</td><td>0.298</td><td>0.420</td><td>0.491</td><td>0.633</td></tr>
+            <tr><th scope="row">LiSenNet</th><td>0.173</td><td>0.214</td><td>0.285</td><td>0.358</td><td>0.386</td><td class="best-score">0.435</td></tr>
+            <tr><th scope="row">MBTLA</th><td>0.176</td><td>0.324</td><td>0.493</td><td>0.882</td><td>1.519</td><td>2.009</td></tr>
+            <tr><th scope="row">BSTRM</th><td class="best-score">0.054</td><td class="best-score">0.101</td><td class="best-score">0.166</td><td class="best-score">0.257</td><td class="best-score">0.384</td><td>0.509</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>0.162</td><td>0.270</td><td>0.366</td><td>0.684</td><td>0.887</td><td>1.013</td></tr>
           </tbody>
         </table>
       </div>
     </section>
-  <div class="dns-footnotes">
-    <p>Bold marks the lowest measured RTF in each column. † MBTLA 15M streaming uses ONNX Runtime 1.23.2. The other streaming measurements use ONNX Runtime 1.19.2.</p>
+  </div>
+  <div id="rtf-intel" hidden>
+    <section class="scale-section rtf-section" aria-labelledby="rtf-intel-e2e-title">
+      <h3 id="rtf-intel-e2e-title">End-to-end RTF</h3>
+      <div class="dns-scroll" role="region" aria-labelledby="rtf-intel-e2e-title" tabindex="0">
+        <table class="dns-table rtf-scale-table">
+          <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">31M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AdaptCRN</th><td>0.0276</td><td>0.0242</td><td>0.0285</td><td>0.0428</td><td>0.0583</td><td>0.0734</td></tr>
+            <tr><th scope="row">CoFi-Lite</th><td>0.0168</td><td>0.0202</td><td>0.0209</td><td>0.0265</td><td>0.0374</td><td>0.0390</td></tr>
+            <tr><th scope="row">GTCRN</th><td>0.0123</td><td>0.0146</td><td>0.0173</td><td>0.0230</td><td>0.0250</td><td>0.0309</td></tr>
+            <tr><th scope="row">LiSenNet</th><td>0.0067</td><td>0.0087</td><td>0.0107</td><td class="best-score">0.0139</td><td class="best-score">0.0168</td><td class="best-score">0.0199</td></tr>
+            <tr><th scope="row">MBTLA</th><td>0.0089</td><td>0.0129</td><td>0.0168</td><td>0.0238</td><td>0.0399</td><td>0.0545</td></tr>
+            <tr><th scope="row">BSTRM</th><td class="best-score">0.0028</td><td class="best-score">0.0046</td><td class="best-score">0.0080</td><td>0.0158</td><td>0.0229</td><td>0.0372</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>0.0176</td><td>0.0230</td><td>0.0277</td><td>0.0344</td><td>0.0404</td><td>0.0517</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="scale-section rtf-section" aria-labelledby="rtf-intel-streaming-title">
+      <h3 id="rtf-intel-streaming-title">Streaming RTF</h3>
+      <div class="dns-scroll" role="region" aria-labelledby="rtf-intel-streaming-title" tabindex="0">
+        <table class="dns-table rtf-scale-table">
+          <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">31M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AdaptCRN</th><td>0.0216</td><td>0.0382</td><td>0.0398</td><td>0.0616</td><td>0.0898</td><td>0.1155</td></tr>
+            <tr><th scope="row">CoFi-Lite</th><td>0.0122</td><td>0.0165</td><td>0.0197</td><td>0.0295</td><td>0.0407</td><td>0.0492</td></tr>
+            <tr><th scope="row">GTCRN</th><td>0.0152</td><td>0.0238</td><td>0.0286</td><td>0.0375</td><td>0.0453</td><td>0.0540</td></tr>
+            <tr><th scope="row">LiSenNet</th><td>0.0196</td><td>0.0226</td><td>0.0261</td><td>0.0321</td><td>0.0376</td><td class="best-score">0.0411</td></tr>
+            <tr><th scope="row">MBTLA</th><td>0.0201</td><td>0.0264</td><td>0.0338</td><td>0.0531</td><td>0.0988</td><td>0.1295</td></tr>
+            <tr><th scope="row">BSTRM</th><td class="best-score">0.0050</td><td class="best-score">0.0089</td><td class="best-score">0.0135</td><td class="best-score">0.0225</td><td class="best-score">0.0356</td><td>0.0583</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>0.0169</td><td>0.0273</td><td>0.0330</td><td>0.0540</td><td>0.0680</td><td>0.0800</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <details class="scale-section rtf-section rtf-standard">
+      <summary id="rtf-intel-standard-title">Standard configurations</summary>
+      <div class="dns-scroll" role="region" aria-labelledby="rtf-intel-standard-title" tabindex="0">
+        <table class="dns-table rtf-standard-table">
+          <thead><tr><th scope="col">Model</th><th scope="col">MMAC/s</th><th scope="col">End-to-end RTF</th><th scope="col">Streaming RTF</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GTCRN</th><td>31.8</td><td>0.0095</td><td>0.0316</td></tr>
+            <tr><th scope="row">LiSenNet-55M</th><td>57.8</td><td>0.0075</td><td>0.0290</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>38.4</td><td>0.0162</td><td>0.0578</td></tr>
+            <tr><th scope="row">AdaptCRN</th><td>40.5</td><td>0.0159</td><td>0.0795</td></tr>
+            <tr><th scope="row">CoFi-Lite</th><td>34.3</td><td>0.0113</td><td>0.0305</td></tr>
+            <tr><th scope="row">MBTLA</th><td>36.6</td><td>0.0090</td><td>0.0364</td></tr>
+            <tr><th scope="row">FastEnhancer-Tiny</th><td>59.8</td><td>0.0052</td><td>0.0107</td></tr>
+            <tr><th scope="row">FastEnhancer-Base</th><td>261.5</td><td>0.0120</td><td>0.0209</td></tr>
+            <tr><th scope="row">BSTRM</th><td>31.3</td><td class="best-score">0.0046</td><td class="best-score">0.0099</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </div>
 </section>
   <section id="dns-panel" class="project-pane supplement-page dns-page" aria-labelledby="dns-title" hidden>

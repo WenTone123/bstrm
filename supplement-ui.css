@@ -56,19 +56,64 @@
   max-width: 83ch;
   color: #5c5559;
 }
-.rtf-section .dns-table {
-  min-width: 660px;
+.rtf-device-buttons {
+  gap: 8px;
 }
-.rtf-section h3 {
+.rtf-device-buttons button {
+  min-height: 40px;
+}
+.rtf-protocol {
+  margin: 12px 0 20px;
+  max-width: 87ch;
+  color: #62575f;
+  font-size: 14px;
+}
+.rtf-protocol p {
+  margin: 5px 0;
+}
+.rtf-protocol strong {
+  color: #41333d;
+}
+.rtf-section :is(h3, summary) {
   margin: 0;
   font-size: 17px;
+  font-weight: 700;
   color: #3e2a3b;
 }
-.panel-rtf .dns-footnotes {
-  margin-bottom: 20px;
+.rtf-standard summary {
+  cursor: pointer;
 }
-.panel-rtf .dns-footnotes strong {
-  color: #41333d;
+.rtf-standard summary:focus-visible {
+  outline: 3px solid #a75f2b;
+  outline-offset: 3px;
+}
+.rtf-section .dns-table {
+  min-width: 350px;
+}
+.rtf-section .dns-table tbody th {
+  min-width: 0;
+  white-space: nowrap;
+}
+.rtf-scale-table {
+  table-layout: fixed;
+}
+.rtf-scale-table thead th:first-child {
+  width: 18%;
+}
+@media (max-width: 600px) {
+  .rtf-section .dns-table {
+    min-width: 320px;
+    font-size: 11.5px;
+  }
+  .rtf-section .dns-table :is(th, td) {
+    padding: 7px 3px;
+  }
+  .rtf-scale-table thead th:first-child {
+    width: 22%;
+  }
+  .rtf-standard-table thead th {
+    white-space: normal;
+  }
 }
 .supplement-page :is(a, button, .dns-scroll):focus-visible {
   outline: 3px solid #a75f2b;

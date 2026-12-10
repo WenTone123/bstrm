@@ -42,3 +42,15 @@ document.querySelector("#groups").addEventListener("click", event => {
 window.addEventListener("popstate", showProjectPanel);
 window.addEventListener("hashchange", showProjectPanel);
 showProjectPanel();
+
+const timingDeviceButtons = [...document.querySelectorAll("#rtf-device-controls button")];
+const chooseTimingDevice = activeButton => {
+  for (const button of timingDeviceButtons) {
+    const selected = button === activeButton;
+    button.setAttribute("aria-pressed", String(selected));
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !selected;
+  }
+};
+for (const button of timingDeviceButtons) {
+  button.addEventListener("click", () => chooseTimingDevice(button));
+}
