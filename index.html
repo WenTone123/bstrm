@@ -50,32 +50,48 @@
     <p>Scaling benchmarks on one Arm Cortex-A55 core of the D-Robotics RDK X5. Real-time factor is processing time divided by input duration, reported as a percentage. Lower is faster.</p>
   </div>
   <div class="dns-footnotes">
-    <p><strong>Setup.</strong> FP32, batch size 1, one thread pinned to logical CPU 4. Each round uses ten 10-second mono DNS3 clips sampled at 16 kHz. The 5M, 15M and 30M scales ran five rounds. Completed 60M and 100M configurations ran two rounds. Loading, file I/O, warm-up and validation are outside the timed intervals.</p>
+    <p><strong>Setup.</strong> FP32, batch size 1, one thread pinned to logical CPU 4. Each round uses ten 10-second mono DNS3 clips sampled at 16 kHz. The 5M, 15M and 30M scales used five rounds, with two rounds for BSTRM streaming. The 60M, 100M and 150M scales used two rounds. Loading, file I/O, warm-up and validation are outside the timed intervals.</p>
     <p><strong>End-to-end.</strong> PyTorch 2.5.1 CPU timing includes STFT, the full model forward pass and iSTFT. Each configuration warms up with three full-audio passes.</p>
-    <p><strong>Fused streaming.</strong> ONNX Runtime CPU timing includes one spectral-frame forward pass, copying the input frame and swapping the state buffers. The STFT uses a 512-point window and a 256-sample hop. Waveform transforms and state reset are outside the timed interval. Each graph warms up for ten frames.</p>
+    <p><strong>Streaming.</strong> ONNX Runtime CPU timing for the fused graphs includes one spectral-frame forward pass, input copying and state-buffer swaps. The STFT uses a 512-point window and a 256-sample hop. Waveform transforms and state reset are outside the timed interval. Warm-up was at least three seconds for BSTRM and the 100M and 150M configurations, and ten frames for the remaining configurations.</p>
   </div>
   <section class="scale-section rtf-section" aria-labelledby="e2e-heading">
       <h3 id="e2e-heading">End-to-end RTF</h3>
       <div class="dns-scroll" role="region" aria-label="End-to-end RTF" tabindex="0">
         <table class="dns-table">
-          <caption>Mean RTF across completed rounds · 34 configurations</caption>
+          <caption>Mean RTF · 42 configurations</caption>
           <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">30M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
-          <tbody><tr><th scope="row">AdaptCRN</th><td>56.32%</td><td>53.97%</td><td>61.11%</td><td>80.58%</td><td>103.17%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">CoFiLite</th><td>40.33%</td><td>43.29%</td><td>47.00%</td><td>53.63%</td><td>64.76%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">GTCRN</th><td>30.25%</td><td>34.21%</td><td>38.06%</td><td>45.89%</td><td>52.05%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">LiSenNet</th><td>13.18%</td><td>16.35%</td><td>20.07%</td><td>26.50%</td><td>32.45%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">MBTLA</th><td>15.13%</td><td>22.77%</td><td>28.25%</td><td>37.33%</td><td>62.28%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">Triple TRA</th><td class="best-score">2.90%</td><td class="best-score">5.88%</td><td class="best-score">9.24%</td><td class="best-score">18.94%</td><td class="best-score">26.21%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">UL-UNAS</th><td>43.64%</td><td>51.33%</td><td>57.14%</td><td>67.95%</td><td class="pending" aria-label="Pending">—</td><td class="pending" aria-label="Pending">—</td></tr></tbody>
+          <tbody>
+            <tr><th scope="row">AdaptCRN</th><td>56.32%</td><td>53.97%</td><td>61.11%</td><td>80.58%</td><td>103.17%</td><td>123.62%</td></tr>
+            <tr><th scope="row">CoFiLite</th><td>40.33%</td><td>43.29%</td><td>47.00%</td><td>53.63%</td><td>64.76%</td><td>72.00%</td></tr>
+            <tr><th scope="row">GTCRN</th><td>30.25%</td><td>34.21%</td><td>38.06%</td><td>45.89%</td><td>52.05%</td><td>64.01%</td></tr>
+            <tr><th scope="row">LiSenNet</th><td>13.18%</td><td>16.35%</td><td>20.07%</td><td>26.50%</td><td>32.45%</td><td>40.51%</td></tr>
+            <tr><th scope="row">MBTLA</th><td>15.13%</td><td>22.77%</td><td>28.25%</td><td>37.33%</td><td>62.28%</td><td>83.20%</td></tr>
+            <tr><th scope="row">BSTRM</th><td class="best-score">2.90%</td><td class="best-score">5.88%</td><td class="best-score">9.24%</td><td class="best-score">18.94%</td><td class="best-score">26.21%</td><td class="best-score">39.45%</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>43.64%</td><td>51.33%</td><td>57.14%</td><td>67.95%</td><td>80.10%</td><td>91.60%</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
-  <section class="scale-section rtf-section" aria-labelledby="fused-heading">
-      <h3 id="fused-heading">Fused streaming RTF</h3>
-      <div class="dns-scroll" role="region" aria-label="Fused streaming RTF" tabindex="0">
+  <section class="scale-section rtf-section" aria-labelledby="streaming-heading">
+      <h3 id="streaming-heading">Streaming RTF</h3>
+      <div class="dns-scroll" role="region" aria-label="Streaming RTF" tabindex="0">
         <table class="dns-table">
-          <caption>Mean RTF across completed rounds · 33 configurations</caption>
+          <caption>Mean RTF · 42 configurations</caption>
           <thead><tr><th scope="col">Model</th><th scope="col">5M</th><th scope="col">15M</th><th scope="col">30M</th><th scope="col">60M</th><th scope="col">100M</th><th scope="col">150M</th></tr></thead>
-          <tbody><tr><th scope="row">AdaptCRN</th><td>22.11%</td><td>47.67%</td><td>50.96%</td><td>133.89%</td><td>163.78%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">CoFiLite</th><td>12.57%</td><td class="best-score">17.27%</td><td class="best-score">22.32%</td><td class="best-score">34.79%</td><td>49.43%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">GTCRN</th><td>15.65%</td><td>23.99%</td><td>29.78%</td><td>42.03%</td><td>48.93%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">LiSenNet</th><td>17.30%</td><td>21.35%</td><td>28.52%</td><td>35.83%</td><td class="best-score">39.11%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">MBTLA</th><td>17.58%</td><td>32.43%<sup>†</sup></td><td>49.28%</td><td>88.19%</td><td>152.39%</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">Triple TRA</th><td class="best-score">6.93%</td><td>18.08%</td><td>34.47%</td><td>70.55%</td><td class="pending" aria-label="Pending">—</td><td class="pending" aria-label="Pending">—</td></tr><tr><th scope="row">UL-UNAS</th><td>16.22%</td><td>27.01%</td><td>36.60%</td><td>68.37%</td><td class="pending" aria-label="Pending">—</td><td class="pending" aria-label="Pending">—</td></tr></tbody>
+          <tbody>
+            <tr><th scope="row">AdaptCRN</th><td>22.11%</td><td>47.67%</td><td>50.96%</td><td>133.89%</td><td>163.59%</td><td>176.05%</td></tr>
+            <tr><th scope="row">CoFiLite</th><td>12.57%</td><td>17.27%</td><td>22.32%</td><td>34.79%</td><td>49.60%</td><td>61.99%</td></tr>
+            <tr><th scope="row">GTCRN</th><td>15.65%</td><td>23.99%</td><td>29.78%</td><td>42.03%</td><td>49.08%</td><td>63.34%</td></tr>
+            <tr><th scope="row">LiSenNet</th><td>17.30%</td><td>21.35%</td><td>28.52%</td><td>35.83%</td><td>38.64%</td><td class="best-score">43.45%</td></tr>
+            <tr><th scope="row">MBTLA</th><td>17.58%</td><td>32.43%<sup>†</sup></td><td>49.28%</td><td>88.19%</td><td>151.88%</td><td>200.86%</td></tr>
+            <tr><th scope="row">BSTRM</th><td class="best-score">5.40%</td><td class="best-score">10.09%</td><td class="best-score">16.59%</td><td class="best-score">25.68%</td><td class="best-score">38.36%</td><td>50.93%</td></tr>
+            <tr><th scope="row">UL-UNAS</th><td>16.22%</td><td>27.01%</td><td>36.60%</td><td>68.37%</td><td>88.67%</td><td>101.34%</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
   <div class="dns-footnotes">
-    <p>Bold marks the lowest measured RTF in each column. A dash indicates a pending result. † MBTLA 15M streaming uses ONNX Runtime 1.23.2. The other streaming measurements use ONNX Runtime 1.19.2.</p>
+    <p>Bold marks the lowest measured RTF in each column. † MBTLA 15M streaming uses ONNX Runtime 1.23.2. The other streaming measurements use ONNX Runtime 1.19.2.</p>
   </div>
 </section>
   <section id="dns-panel" class="project-pane supplement-page dns-page" aria-labelledby="dns-title" hidden>
